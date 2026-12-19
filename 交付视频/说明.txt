@@ -1,0 +1,8 @@
+主人保存分享规则后，访客询问手机号被拦截，改为申请兴趣、楼栋、见面和 5 虚拟积分，主人逐项同意后访客收到限定答复，撤回后刷新仍不显示内容。
+
+本题独立实录，1280×720，H.264 yuv420p，12 fps，61.08 秒，无声。使用两个正常登录的 Edge 上下文，深色为主人，浅色为访客，橙点标出操作位置。仅本机临时库和虚拟资料，录前完成登录与邀请，结束采集后退出。
+00–16 秒 主人录入兴趣、选楼栋、生成草稿并保存，刷新读回。ui.js 的 settings、actions.parse、actions.set 和 updatePreview，服务端 logic.cjs 的 act(set)、saveProfile，写入 profile、policy。
+16–34 秒 访客提问被拦截，再填写申请、点选 2 号公开站点。ui.js 的 question、actions.ask，map.js 的 siteMap，rules.js 的 Boundary.validate，logic.cjs 的 act(ask) 写入 requests、windows、inbox。
+34–49 秒 主人逐项确认，访客收到答复并刷新验证。ui.js 的 requestCard、screenView，main.js 的 collect、call、request、load、refresh，logic.cjs 的 act(allow)、transition、message、view。
+49–61 秒 主人展开处理记录，actions.revoke 提交撤回。访客自动收到通知，刷新仍为授权已撤回。SQLite 实查规则版本为 2，两条请求，撤回记录已删除 reply。
+所有操作经 server.cjs 的 POST /api 按 op 分发，enter、issue、api 处理身份与权限。storage.cjs 管理 orders.sqlite、transact、receipts、audit，账号及会话表为 members、access8、invitations。
